@@ -11,6 +11,8 @@ files:
   - package.json
 
 asar: true
+asarUnpack:
+  - '**/*.node'
 
 win:
   icon: build/icon.ico

@@ -15,6 +15,7 @@ import path from 'node:path';
 import { homepage } from '../../package.json';
 import type { ChatLine, ChatMessage, DeepPartial, Settings } from '../shared/types';
 import { ChatService } from './chat-service';
+import { ForegroundWatcher, windowsTitleQuery } from './foreground';
 import { writeReplyCfg } from './reply-cfg';
 import { SettingsStore } from './settings-store';
 import { findConsoleLog } from './steam';
@@ -32,6 +33,7 @@ let overlay: BrowserWindow | null = null;
 let bubble: BrowserWindow | null = null;
 let panel: BrowserWindow | null = null;
 let tray: Tray | null = null;
+let foreground: ForegroundWatcher | null = null;
 let editMode = false;
 let quitting = false;
 let flushed = false;
@@ -64,6 +66,7 @@ app.on('before-quit', (e) => {
 
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
+  foreground?.stop();
   service?.stop();
 });
 
@@ -105,6 +108,21 @@ async function init(): Promise<void> {
       panel?.hide();
     }
   });
+  panel.on('focus', refreshVisibility);
+  panel.on('blur', () => {
+    // pick up the new foreground window right away instead of on the next poll
+    foreground?.check();
+    refreshVisibility();
+  });
+  overlay.once('ready-to-show', refreshVisibility);
+  bubble.once('ready-to-show', refreshVisibility);
+
+  const query = windowsTitleQuery();
+  if (query) {
+    foreground = new ForegroundWatcher(query);
+    foreground.on('change', refreshVisibility);
+    foreground.start();
+  }
   overlay.on('moved', () => {
     if (!overlay || !editMode) return;
     const b = overlay.getBounds();
@@ -127,8 +145,8 @@ async function init(): Promise<void> {
 
   await service.start();
 
-  // nothing configured yet: open the panel so the user sees the setup hint
-  if (!settings.logPath && service.getStatus().log === 'no-path') showPanel();
+  // started by hand (not at login): show the panel so it's obvious the app is running
+  if (!process.argv.includes('--hidden')) showPanel();
 }
 
 function onSettingsChanged(next: Settings, prev: Settings): void {
@@ -146,15 +164,8 @@ function onSettingsChanged(next: Settings, prev: Settings): void {
     ) {
       overlay.setBounds(overlayBounds(o));
     }
-    if (o.enabled !== p.enabled) {
-      if (o.enabled) overlay.showInactive();
-      else if (!editMode) overlay.hide();
-    }
   }
-  if (bubble && next.bubble.enabled !== prev.bubble.enabled) {
-    if (next.bubble.enabled) bubble.showInactive();
-    else bubble.hide();
-  }
+  refreshVisibility();
   if (JSON.stringify(next.hotkeys) !== JSON.stringify(prev.hotkeys)) registerHotkeys(next);
   if (next.startWithWindows !== prev.startWithWindows) applyLoginItem(next);
   updateTray();
@@ -189,13 +200,29 @@ function setEditMode(on: boolean): void {
   editMode = on;
   overlay.setIgnoreMouseEvents(!on);
   overlay.setFocusable(on);
+  refreshVisibility();
   if (on) {
     overlay.show();
     overlay.focus();
-  } else if (!store.get().overlay.enabled) {
-    overlay.hide();
   }
   broadcast('overlay:edit', on);
+}
+
+// With "only in game" on, overlay and button are shown while CS2 or our own panel is the
+// active window. Without foreground detection (other platforms) they always show.
+function refreshVisibility(): void {
+  if (!store) return;
+  const s = store.get();
+  const ours = BrowserWindow.getFocusedWindow() !== null;
+  const inGame = !foreground || foreground.gameActive || ours || !s.overlay.onlyInGame;
+  setVisible(overlay, editMode || (s.overlay.enabled && inGame));
+  setVisible(bubble, s.bubble.enabled && inGame);
+}
+
+function setVisible(win: BrowserWindow | null, visible: boolean): void {
+  if (!win || win.isDestroyed()) return;
+  if (visible && !win.isVisible()) win.showInactive();
+  else if (!visible && win.isVisible()) win.hide();
 }
 
 function registerHotkeys(s: Settings): void {
@@ -215,7 +242,7 @@ function registerHotkeys(s: Settings): void {
 function applyLoginItem(s: Settings): void {
   // in dev this would register the bare electron binary
   if (!app.isPackaged || process.platform !== 'win32') return;
-  app.setLoginItemSettings({ openAtLogin: s.startWithWindows });
+  app.setLoginItemSettings({ openAtLogin: s.startWithWindows, args: ['--hidden'] });
 }
 
 function createTray(): void {

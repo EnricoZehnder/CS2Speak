@@ -38,6 +38,7 @@ export interface OverlaySettings {
   maxMessages: number;
   showOriginal: boolean;
   stackFrom: 'top' | 'bottom';
+  onlyInGame: boolean;
 }
 
 export interface Settings {

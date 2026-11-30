@@ -17,11 +17,12 @@ export const DEFAULT_SETTINGS: Settings = {
     bounds: null,
     fontSize: 16,
     width: 520,
-    opacity: 0.55,
-    lifetime: 15,
+    opacity: 0.35,
+    lifetime: 12,
     maxMessages: 6,
     showOriginal: true,
     stackFrom: 'bottom',
+    onlyInGame: true,
   },
   bubble: {
     enabled: true,
@@ -108,6 +109,7 @@ export function normalizeSettings(input: unknown): Settings {
       maxMessages: Math.round(num(o.maxMessages, 1, 20, d.overlay.maxMessages)),
       showOriginal: bool(o.showOriginal, d.overlay.showOriginal),
       stackFrom: o.stackFrom === 'top' ? 'top' : 'bottom',
+      onlyInGame: bool(o.onlyInGame, d.overlay.onlyInGame),
     },
     bubble: {
       enabled: bool(bubble.enabled, d.bubble.enabled),

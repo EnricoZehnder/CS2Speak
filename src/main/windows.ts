@@ -72,9 +72,6 @@ export function createOverlayWindow(settings: Settings): BrowserWindow {
   win.setIgnoreMouseEvents(true);
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   void win.loadFile(page('overlay'));
-  win.once('ready-to-show', () => {
-    if (settings.overlay.enabled) win.showInactive();
-  });
   return win;
 }
 
@@ -110,9 +107,6 @@ export function createBubbleWindow(settings: Settings): BrowserWindow {
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   void win.loadFile(page('bubble'));
-  win.once('ready-to-show', () => {
-    if (settings.bubble.enabled) win.showInactive();
-  });
   return win;
 }
 
