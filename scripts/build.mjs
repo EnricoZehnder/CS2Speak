@@ -24,7 +24,7 @@ const configs = [
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    external: ['electron'],
+    external: ['electron', 'koffi'],
   },
   {
     ...common,
@@ -54,6 +54,9 @@ async function copyStatic() {
       filter: (src) => !src.endsWith('.ts'),
     });
   }
+  await cp(path.join(root, 'src/renderer/fonts'), path.join(out, 'renderer/fonts'), {
+    recursive: true,
+  });
   await mkdir(path.join(out, 'assets'), { recursive: true });
   for (const file of ['logo.svg', 'tray.png', 'tray@2x.png']) {
     await cp(path.join(root, 'assets', file), path.join(out, 'assets', file));

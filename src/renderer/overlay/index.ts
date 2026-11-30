@@ -2,8 +2,8 @@ import { languageName } from '../../shared/languages';
 import type { ChatMessage, Settings } from '../../shared/types';
 import { showInOverlay } from '../../shared/visibility';
 import { api } from '../shared/api';
+import { chatLine, displayText, originalLine } from '../shared/chat';
 import { $, h } from '../shared/dom';
-import { playerLine } from '../shared/chat';
 
 interface Item {
   el: HTMLElement;
@@ -19,9 +19,9 @@ const SAMPLE: ChatMessage[] = [
     id: -1001,
     time: 0,
     channel: 'all',
-    player: 'player',
+    player: 'Player',
     text: 'Bonne chance à tous',
-    translated: 'Good luck to everyone',
+    translated: 'Good luck everyone',
     sourceLang: 'fr',
     dead: false,
     state: 'done',
@@ -30,8 +30,8 @@ const SAMPLE: ChatMessage[] = [
     id: -1002,
     time: 0,
     channel: 't',
-    player: 'teammate',
-    text: 'vamos todos al B',
+    player: 'Teammate',
+    text: 'vamos todos por B',
     translated: "let's all go B",
     sourceLang: 'es',
     location: 'Outside Long',
@@ -41,22 +41,10 @@ const SAMPLE: ChatMessage[] = [
 ];
 
 function render(m: ChatMessage): HTMLElement {
-  const translated = m.state === 'done' && m.translated ? m.translated : m.text;
-  const el = h(
-    'div',
-    `msg${m.state === 'error' ? ' error' : ''}`,
-    playerLine(m),
-    h('span', 'text', translated),
-  );
-
-  if (m.state === 'done' && m.translated) {
-    el.append(
-      h('div', 'orig', m.sourceLang ? h('span', 'lang', m.sourceLang.toUpperCase()) : null, m.text),
-    );
-    if (m.sourceLang) el.title = languageName(m.sourceLang);
-  } else if (m.state === 'error') {
-    el.append(h('div', 'orig', 'not translated: ', m.error ?? 'error'));
-  }
+  const el = h('div', `line${m.state === 'error' ? ' error' : ''}`, chatLine(m, displayText(m)));
+  const orig = originalLine(m);
+  if (orig) el.append(orig);
+  if (m.sourceLang) el.title = languageName(m.sourceLang);
   return el;
 }
 

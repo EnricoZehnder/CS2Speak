@@ -1,7 +1,7 @@
 import { LANGUAGES, languageName } from '../../shared/languages';
 import type { ChatMessage, DeepPartial, Settings, Status } from '../../shared/types';
 import { api } from '../shared/api';
-import { playerLine } from '../shared/chat';
+import { chatLine, displayText, originalLine } from '../shared/chat';
 import { $, $$, h } from '../shared/dom';
 import { acceleratorFromEvent, displayAccelerator } from './hotkeys';
 
@@ -54,6 +54,13 @@ function writeInput(el: Input, value: unknown): void {
   else if (document.activeElement !== el || el.type === 'range') el.value = String(value ?? '');
 }
 
+function updateFill(el: Input): void {
+  if (!(el instanceof HTMLInputElement) || el.type !== 'range') return;
+  const min = Number(el.min);
+  const pct = ((Number(el.value) - min) / (Number(el.max) - min)) * 100;
+  el.style.setProperty('--fill', `${pct}%`);
+}
+
 function formatOutput(out: HTMLOutputElement, value: unknown): void {
   const unit = out.dataset.unit ?? '';
   out.value = unit === '%' ? `${Math.round(Number(value) * 100)}%` : `${String(value)}${unit}`;
@@ -64,6 +71,7 @@ for (const el of $$<Input>('[data-key]')) {
   const live = el instanceof HTMLInputElement && el.type === 'range';
   el.addEventListener(live ? 'input' : 'change', () => {
     const value = readInput(el);
+    updateFill(el);
     const out = document.querySelector<HTMLOutputElement>(`output[data-for="${key}"]`);
     if (out) formatOutput(out, value);
     void api.updateSettings(patchFor(key, value));
@@ -81,7 +89,10 @@ fillLanguages($<HTMLSelectElement>('#reply-lang'), true);
 
 function applySettings(s: Settings): void {
   settings = s;
-  for (const el of $$<Input>('[data-key]')) writeInput(el, getPath(s, el.dataset.key!));
+  for (const el of $$<Input>('[data-key]')) {
+    writeInput(el, getPath(s, el.dataset.key!));
+    updateFill(el);
+  }
   for (const out of $$<HTMLOutputElement>('output[data-for]')) {
     formatOutput(out, getPath(s, out.dataset.for!));
   }
@@ -133,7 +144,7 @@ function renderStatus(): void {
   switch (status.log) {
     case 'watching':
       cls = status.translateError ? 'err' : 'ok';
-      text = status.translateError ? 'Translation error' : 'Reading chat';
+      text = status.translateError ? 'Translation error' : 'Live';
       break;
     case 'waiting':
       cls = 'warn';
@@ -141,20 +152,19 @@ function renderStatus(): void {
       break;
     case 'error':
       cls = 'err';
-      text = 'Can’t read console.log';
+      text = 'Log error';
       break;
     default:
       cls = 'warn';
       text = 'Setup needed';
   }
-  pill.className = `pill ${cls}`;
+  pill.className = `status ${cls}`;
   label.textContent = text;
   pill.title = status.translateError ?? status.message ?? status.logPath;
 
   const setup = $('#setup');
   setup.hidden = status.log === 'watching';
-  $('#setup-title').textContent =
-    status.log === 'waiting' ? 'Waiting for CS2 to write chat' : 'Let’s find your CS2 chat';
+  $('#setup-title').textContent = status.log === 'waiting' ? 'Waiting for CS2' : 'Setup';
 
   const hint = $('#log-hint');
   if (status.log === 'no-path') {
@@ -176,24 +186,16 @@ function renderStatus(): void {
 // chat history
 
 function timeLabel(t: number): string {
-  return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 function renderEntry(m: ChatMessage): HTMLElement {
-  const head = h('div', 'entry-head', playerLine(m), h('time', '', timeLabel(m.time)));
-  const el = h('div', `entry ${m.state}`, head);
-
-  if (m.state === 'done' && m.translated) {
-    el.append(
-      h('div', 'text', m.translated),
-      h('div', 'orig', m.sourceLang ? h('b', '', m.sourceLang.toUpperCase()) : null, m.text),
-    );
-    if (m.sourceLang) el.title = `Translated from ${languageName(m.sourceLang)}`;
-  } else {
-    el.append(h('div', 'text', m.text));
-    if (m.state === 'pending') el.append(h('div', 'orig', 'Translating...'));
-    if (m.state === 'error') el.append(h('div', 'orig', m.error ?? 'Translation failed'));
-  }
+  const el = h('div', `entry ${m.state}`, h('time', '', timeLabel(m.time)));
+  el.append(chatLine(m, displayText(m)));
+  const orig = originalLine(m);
+  if (orig) el.append(orig);
+  else if (m.state === 'pending') el.append(h('div', 'orig', 'translating...'));
+  if (m.sourceLang) el.title = `Detected: ${languageName(m.sourceLang)}`;
   return el;
 }
 

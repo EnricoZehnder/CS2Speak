@@ -4,23 +4,19 @@
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:" />
     <title>CS2Speak</title>
+    <link rel="stylesheet" href="../fonts/fonts.css" />
     <link rel="stylesheet" href="settings.css" />
   </head>
   <body>
     <header class="titlebar">
       <div class="brand">
-        <img src="../../assets/logo.svg" alt="" width="22" height="22" />
+        <img src="../../assets/logo.svg" alt="" width="20" height="20" />
         <span>CS2Speak</span>
       </div>
-      <div id="status" class="pill"><i></i><span>Starting</span></div>
+      <div id="status" class="status"><i></i><span>Starting</span></div>
       <button id="close" class="icon-btn" type="button" title="Hide (keeps running in the tray)">
         <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path
-            d="M4 4l8 8M12 4l-8 8"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-          />
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" />
         </svg>
       </button>
     </header>
@@ -33,237 +29,228 @@
 
     <main>
       <section id="tab-chat" class="page active">
-        <div id="setup" class="card notice" hidden>
-          <h3 id="setup-title">Let's find your CS2 chat</h3>
+        <div id="setup" class="alert" hidden>
+          <h4 id="setup-title">Setup</h4>
           <ol>
             <li>
-              In Steam, right-click Counter-Strike 2 &rarr; Properties and add
-              <code class="copy" data-copy="-condebug">-condebug</code> to the launch options.
+              Steam &rsaquo; Counter-Strike 2 &rsaquo; Properties &rsaquo; Launch options: add
+              <code class="copy" data-copy="-condebug" title="Click to copy">-condebug</code>
             </li>
-            <li>Set CS2 to <b>Fullscreen Windowed</b> so the overlay can draw on top.</li>
-            <li id="setup-path-step">
-              CS2Speak looks for <code>console.log</code> in your Steam library automatically. If it
-              can't find it, set the path under Settings.
-            </li>
+            <li>In CS2 set the display mode to <b>Fullscreen Windowed</b>.</li>
+            <li>Start CS2. Chat shows up here and on the overlay.</li>
           </ol>
         </div>
-        <div id="history" class="history"></div>
+        <div id="history" class="log"></div>
         <div id="history-empty" class="empty">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path
-              d="M10 12h28a4 4 0 014 4v14a4 4 0 01-4 4H22l-8 6v-6h-4a4 4 0 01-4-4V16a4 4 0 014-4z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <p>No chat yet.</p>
-          <span>Messages from other players show up here and on the overlay.</span>
+          <b>No chat yet</b>
+          <span>Messages from other players appear here and over the game.</span>
         </div>
       </section>
 
       <section id="tab-reply" class="page">
-        <div class="card">
-          <label class="field">
-            <span>Your message</span>
-            <textarea
-              id="reply-text"
-              rows="3"
-              maxlength="300"
-              placeholder="Type in your own language"
-            ></textarea>
-          </label>
-          <div class="row">
-            <label class="field grow">
-              <span>Translate to</span>
-              <select id="reply-lang" data-key="reply.lang"></select>
-            </label>
-            <label class="check inline">
-              <input id="reply-team" type="checkbox" />
-              <span>Team chat</span>
-            </label>
-          </div>
-          <div class="actions">
-            <button id="reply-preview" class="btn" type="button">Preview</button>
-            <button id="reply-save" class="btn primary" type="button">Save to cfg</button>
-          </div>
-          <div id="reply-result" class="result" hidden></div>
+        <h3>Message</h3>
+        <div class="block">
+          <textarea
+            id="reply-text"
+            rows="3"
+            maxlength="300"
+            placeholder="Type in your own language"
+          ></textarea>
         </div>
+        <label class="setting">
+          <span class="label">Translate to</span>
+          <select id="reply-lang" data-key="reply.lang"></select>
+        </label>
+        <label class="setting">
+          <span class="label">Team chat</span>
+          <input id="reply-team" class="switch" type="checkbox" />
+        </label>
+        <div class="block buttons">
+          <button id="reply-preview" class="btn" type="button">Preview</button>
+          <button id="reply-save" class="btn primary" type="button">Save to cfg</button>
+        </div>
+        <div id="reply-result" class="result" hidden></div>
 
-        <div class="card">
-          <h3>How replies get into the game</h3>
-          <p class="hint lead">
-            CS2Speak never types into the game. It writes your translated message to a small cfg
-            file, and you send it with a key you bind once.
+        <h3>Sending it in game</h3>
+        <div class="block">
+          <p class="text">
+            CS2Speak never types into the game. It writes the translated message to a cfg file and
+            you send it with a key you bind once.
           </p>
-          <div class="row">
-            <label class="field narrow">
-              <span>Bind key</span>
-              <input type="text" data-key="reply.bindKey" spellcheck="false" />
-            </label>
-            <div class="field grow">
-              <span>Run this once in the CS2 console</span>
-              <code id="bind-cmd" class="copy block"></code>
-            </div>
-          </div>
-          <p class="hint">Then: save a reply here, switch back to the game, press the key.</p>
+        </div>
+        <label class="setting">
+          <span class="label">Bind key</span>
+          <input class="short" type="text" data-key="reply.bindKey" spellcheck="false" />
+        </label>
+        <div class="block">
+          <p class="text muted">Run this once in the CS2 console (click to copy):</p>
+          <code id="bind-cmd" class="copy cmd" title="Click to copy"></code>
+          <p class="text muted">Then save a reply here, switch back to CS2 and press the key.</p>
         </div>
       </section>
 
       <section id="tab-settings" class="page">
-        <div class="card">
-          <h3>Game</h3>
-          <label class="field">
-            <span>console.log path</span>
-            <input
-              id="log-path"
-              type="text"
-              data-key="logPath"
-              spellcheck="false"
-              placeholder="Detected automatically"
-            />
-          </label>
-          <div class="actions left">
+        <h3>Game</h3>
+        <div class="block">
+          <span class="label">console.log</span>
+          <input
+            id="log-path"
+            type="text"
+            data-key="logPath"
+            spellcheck="false"
+            placeholder="Detected automatically"
+          />
+          <div class="buttons left">
             <button id="detect" class="btn small" type="button">Detect</button>
-            <button id="browse" class="btn small" type="button">Browse...</button>
+            <button id="browse" class="btn small" type="button">Browse</button>
           </div>
-          <p id="log-hint" class="hint"></p>
+          <p id="log-hint" class="text muted"></p>
         </div>
 
-        <div class="card">
-          <h3>Translation</h3>
-          <div class="row">
-            <label class="field grow">
-              <span>Translate into</span>
-              <select data-key="targetLang"></select>
-            </label>
-            <label class="field grow">
-              <span>Service</span>
-              <select data-key="provider">
-                <option value="google">Google (free, no key)</option>
-                <option value="deepl">DeepL (API key)</option>
-                <option value="libre">LibreTranslate</option>
-              </select>
-            </label>
-          </div>
-          <label class="field" data-provider="deepl">
-            <span>DeepL API key</span>
-            <input
-              type="password"
-              data-key="deeplKey"
-              spellcheck="false"
-              placeholder="xxxxxxxx-xxxx-...:fx"
-            />
-          </label>
-          <div class="row" data-provider="libre">
-            <label class="field grow">
-              <span>Server URL</span>
-              <input type="text" data-key="libreUrl" spellcheck="false" />
-            </label>
-            <label class="field grow">
-              <span>API key (optional)</span>
-              <input type="password" data-key="libreKey" spellcheck="false" />
-            </label>
-          </div>
-          <label class="field">
-            <span>Your in-game name (your own messages are ignored)</span>
-            <input type="text" data-key="ownName" spellcheck="false" placeholder="optional" />
-          </label>
-          <label class="check"
-            ><input type="checkbox" data-key="translateAll" /><span>Translate all chat</span></label
-          >
-          <label class="check"
-            ><input type="checkbox" data-key="translateTeam" /><span
-              >Translate team chat</span
-            ></label
-          >
-          <label class="check">
-            <input type="checkbox" data-key="showSameLanguage" />
-            <span>Also show messages that need no translation</span>
-          </label>
+        <h3>Translation</h3>
+        <label class="setting">
+          <span class="label">Translate into</span>
+          <select data-key="targetLang"></select>
+        </label>
+        <label class="setting">
+          <span class="label">Service</span>
+          <select data-key="provider">
+            <option value="deepl">DeepL (best, free key)</option>
+            <option value="google">Google (no key)</option>
+            <option value="libre">LibreTranslate</option>
+          </select>
+        </label>
+        <div class="block" data-provider="google">
+          <p class="text muted">
+            Works without setup. DeepL gives clearly better translations, the free key takes a
+            minute to get.
+          </p>
         </div>
+        <label class="setting" data-provider="deepl">
+          <span class="label">DeepL API key</span>
+          <input type="password" data-key="deeplKey" spellcheck="false" placeholder="...:fx" />
+        </label>
+        <div class="block" data-provider="deepl">
+          <p class="text muted">
+            Free key with 500,000 characters a month at deepl.com/pro-api. Keys are stored
+            encrypted.
+          </p>
+        </div>
+        <label class="setting" data-provider="libre">
+          <span class="label">Server URL</span>
+          <input type="text" data-key="libreUrl" spellcheck="false" />
+        </label>
+        <label class="setting" data-provider="libre">
+          <span class="label">API key</span>
+          <input type="password" data-key="libreKey" spellcheck="false" placeholder="optional" />
+        </label>
+        <label class="setting">
+          <span class="label">Your name in game</span>
+          <input
+            type="text"
+            data-key="ownName"
+            spellcheck="false"
+            placeholder="skip own messages"
+          />
+        </label>
+        <label class="setting">
+          <span class="label">Translate all chat</span>
+          <input class="switch" type="checkbox" data-key="translateAll" />
+        </label>
+        <label class="setting">
+          <span class="label">Translate team chat</span>
+          <input class="switch" type="checkbox" data-key="translateTeam" />
+        </label>
+        <label class="setting">
+          <span class="label">Show messages already in my language</span>
+          <input class="switch" type="checkbox" data-key="showSameLanguage" />
+        </label>
 
-        <div class="card">
-          <h3>Overlay</h3>
-          <label class="check"
-            ><input type="checkbox" data-key="overlay.enabled" /><span>Show overlay</span></label
-          >
-          <label class="check">
-            <input type="checkbox" data-key="overlay.showOriginal" /><span
-              >Show original text under the translation</span
-            >
-          </label>
-          <label class="range">
-            <span>Text size</span>
+        <h3>Overlay</h3>
+        <label class="setting">
+          <span class="label">Show overlay</span>
+          <input class="switch" type="checkbox" data-key="overlay.enabled" />
+        </label>
+        <label class="setting">
+          <span class="label">Only while CS2 is the active window</span>
+          <input class="switch" type="checkbox" data-key="overlay.onlyInGame" />
+        </label>
+        <label class="setting">
+          <span class="label">Show original text</span>
+          <input class="switch" type="checkbox" data-key="overlay.showOriginal" />
+        </label>
+        <label class="setting">
+          <span class="label">Text size</span>
+          <span class="range">
             <input type="range" min="11" max="32" step="1" data-key="overlay.fontSize" />
-            <output data-for="overlay.fontSize" data-unit="px"></output>
-          </label>
-          <label class="range">
-            <span>Width</span>
+            <output data-for="overlay.fontSize"></output>
+          </span>
+        </label>
+        <label class="setting">
+          <span class="label">Width</span>
+          <span class="range">
             <input type="range" min="280" max="1200" step="10" data-key="overlay.width" />
-            <output data-for="overlay.width" data-unit="px"></output>
-          </label>
-          <label class="range">
-            <span>Background</span>
+            <output data-for="overlay.width"></output>
+          </span>
+        </label>
+        <label class="setting">
+          <span class="label">Background</span>
+          <span class="range">
             <input type="range" min="0" max="1" step="0.05" data-key="overlay.opacity" />
             <output data-for="overlay.opacity" data-unit="%"></output>
-          </label>
-          <label class="range">
-            <span>Visible for</span>
+          </span>
+        </label>
+        <label class="setting">
+          <span class="label">Message time</span>
+          <span class="range">
             <input type="range" min="3" max="120" step="1" data-key="overlay.lifetime" />
             <output data-for="overlay.lifetime" data-unit="s"></output>
-          </label>
-          <label class="range">
-            <span>Max messages</span>
+          </span>
+        </label>
+        <label class="setting">
+          <span class="label">Max messages</span>
+          <span class="range">
             <input type="range" min="1" max="20" step="1" data-key="overlay.maxMessages" />
             <output data-for="overlay.maxMessages"></output>
-          </label>
-          <label class="field">
-            <span>Anchor messages to</span>
-            <select data-key="overlay.stackFrom">
-              <option value="bottom">Bottom of the overlay</option>
-              <option value="top">Top of the overlay</option>
-            </select>
-          </label>
-          <div class="actions left">
-            <button id="move-overlay" class="btn small" type="button">Move overlay</button>
-            <button id="test-overlay" class="btn small" type="button">Show test message</button>
-          </div>
+          </span>
+        </label>
+        <label class="setting">
+          <span class="label">New messages</span>
+          <select data-key="overlay.stackFrom">
+            <option value="bottom">Stack from the bottom</option>
+            <option value="top">Stack from the top</option>
+          </select>
+        </label>
+        <div class="block buttons left">
+          <button id="move-overlay" class="btn small" type="button">Move overlay</button>
+          <button id="test-overlay" class="btn small" type="button">Test message</button>
         </div>
 
-        <div class="card">
-          <h3>App</h3>
-          <label class="check"
-            ><input type="checkbox" data-key="bubble.enabled" /><span
-              >Show floating button</span
-            ></label
-          >
-          <label class="check"
-            ><input type="checkbox" data-key="startWithWindows" /><span
-              >Start with Windows</span
-            ></label
-          >
-          <div class="row">
-            <label class="field grow">
-              <span>Toggle overlay</span>
-              <input class="hotkey" type="text" readonly data-hotkey="hotkeys.toggleOverlay" />
-            </label>
-            <label class="field grow">
-              <span>Open this panel</span>
-              <input class="hotkey" type="text" readonly data-hotkey="hotkeys.openPanel" />
-            </label>
-          </div>
-          <p class="hint">Click a field and press a key combination. Backspace clears it.</p>
-        </div>
+        <h3>App</h3>
+        <label class="setting">
+          <span class="label">Floating button</span>
+          <input class="switch" type="checkbox" data-key="bubble.enabled" />
+        </label>
+        <label class="setting">
+          <span class="label">Start with Windows</span>
+          <input class="switch" type="checkbox" data-key="startWithWindows" />
+        </label>
+        <label class="setting">
+          <span class="label">Hotkey: toggle overlay</span>
+          <input class="hotkey" type="text" readonly data-hotkey="hotkeys.toggleOverlay" />
+        </label>
+        <label class="setting">
+          <span class="label">Hotkey: open this window</span>
+          <input class="hotkey" type="text" readonly data-hotkey="hotkeys.openPanel" />
+        </label>
 
         <footer class="about">
           <div>
-            <b>CS2Speak</b> <span id="version"></span>
-            <p>Reads console.log only. No injection, no memory access, no input simulation.</p>
-            <p>Not affiliated with Valve Corporation.</p>
+            <b>CS2Speak</b> <span id="version"></span><br />
+            Reads console.log only. No injection, no memory access, no input simulation.<br />
+            Not affiliated with Valve Corporation.
           </div>
-          <div class="about-actions">
+          <div class="buttons">
             <button id="repo" class="btn small" type="button">GitHub</button>
             <button id="quit" class="btn small danger" type="button">Quit</button>
           </div>
