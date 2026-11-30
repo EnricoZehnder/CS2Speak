@@ -1,0 +1,33 @@
+appId: com.cs2speak.app
+productName: CS2Speak
+copyright: Copyright © 2026 Enrico
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - package.json
+
+asar: true
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: CS2Speak
+  artifactName: CS2Speak-Setup-${version}.${ext}
+
+portable:
+  artifactName: CS2Speak-${version}-portable.${ext}
