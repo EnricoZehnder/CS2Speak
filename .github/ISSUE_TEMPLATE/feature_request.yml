@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest an idea
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the feature and the situation in game where it would help.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Anti-cheat
+      options:
+        - label: This doesn't need injection, memory access or input simulation
+          required: true
