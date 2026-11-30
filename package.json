@@ -7,13 +7,13 @@
   "author": "Enrico",
   "license": "MIT",
   "private": true,
-  "homepage": "https://github.com/YOUR_GITHUB_USERNAME/cs2speak#readme",
+  "homepage": "https://github.com/EnricoZehnder/CS2Speak#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YOUR_GITHUB_USERNAME/cs2speak.git"
+    "url": "git+https://github.com/EnricoZehnder/CS2Speak.git"
   },
   "bugs": {
-    "url": "https://github.com/YOUR_GITHUB_USERNAME/cs2speak/issues"
+    "url": "https://github.com/EnricoZehnder/CS2Speak/issues"
   },
   "keywords": [
     "cs2",

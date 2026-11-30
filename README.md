@@ -7,9 +7,9 @@
 **Live chat translation for Counter-Strike 2.**<br />
 Read what your teammates write, in your language, right where the chat is.
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/cs2speak/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/cs2speak/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/YOUR_GITHUB_USERNAME/cs2speak?color=4c8a3f)](https://github.com/YOUR_GITHUB_USERNAME/cs2speak/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/YOUR_GITHUB_USERNAME/cs2speak/total?color=4c8a3f)](https://github.com/YOUR_GITHUB_USERNAME/cs2speak/releases)
+[![CI](https://github.com/EnricoZehnder/CS2Speak/actions/workflows/ci.yml/badge.svg)](https://github.com/EnricoZehnder/CS2Speak/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/EnricoZehnder/CS2Speak?color=4c8a3f)](https://github.com/EnricoZehnder/CS2Speak/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/EnricoZehnder/CS2Speak/total?color=4c8a3f)](https://github.com/EnricoZehnder/CS2Speak/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c8a3f)](LICENSE)
 ![Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1b1e22)
 
@@ -58,7 +58,7 @@ outside of the game process. Pull requests that change this will not be merged.
 ## Install
 
 1. Download the latest **`CS2Speak-Setup-x.y.z.exe`** (installer) or
-   **`CS2Speak-x.y.z-portable.exe`** from the [releases page](https://github.com/YOUR_GITHUB_USERNAME/cs2speak/releases/latest).
+   **`CS2Speak-x.y.z-portable.exe`** from the [releases page](https://github.com/EnricoZehnder/CS2Speak/releases/latest).
 2. Windows SmartScreen may warn you because the app isn't code-signed. Click
    _More info_ &rarr; _Run anyway_.
 
@@ -162,8 +162,8 @@ No accounts, no analytics, no telemetry. Settings live in `%APPDATA%\CS2Speak\se
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/cs2speak.git
-cd cs2speak
+git clone https://github.com/EnricoZehnder/CS2Speak.git
+cd CS2Speak
 npm install
 npm start          # build and run
 npm test           # unit tests

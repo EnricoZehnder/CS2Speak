@@ -10,5 +10,3 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 .env
-.claude/
-CLAUDE.md
