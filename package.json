@@ -1,0 +1,54 @@
+{
+  "name": "cs2speak",
+  "productName": "CS2Speak",
+  "version": "1.0.0",
+  "description": "Live chat translator overlay for Counter-Strike 2",
+  "main": "dist/main.js",
+  "author": "Enrico",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://github.com/YOUR_GITHUB_USERNAME/cs2speak#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR_GITHUB_USERNAME/cs2speak.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_GITHUB_USERNAME/cs2speak/issues"
+  },
+  "keywords": [
+    "cs2",
+    "counter-strike",
+    "translator",
+    "overlay",
+    "chat",
+    "electron"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dist": "node scripts/build.mjs --production && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
